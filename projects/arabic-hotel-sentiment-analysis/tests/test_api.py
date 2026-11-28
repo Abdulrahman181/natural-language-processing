@@ -20,3 +20,9 @@ def test_prediction_contract_when_model_loaded(monkeypatch):
     response = TestClient(app).post('/v1/predict', json={'text':'الفندق ممتاز والخدمة رائعة'})
     assert response.status_code == 200
     assert set(response.json()) == {'sentiment','confidence','probabilities','model_version'}
+
+
+def test_batch_limit_uses_configured_maximum():
+    payload = {"items": [{"text": "ممتاز"}] * 101}
+    response = TestClient(app).post("/v1/batch-predict", json=payload)
+    assert response.status_code == 422
