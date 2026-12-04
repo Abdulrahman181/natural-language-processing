@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 import joblib
@@ -6,6 +7,7 @@ import numpy as np
 from .config import settings
 
 LABELS = ["negative", "neutral", "positive"]
+
 
 class SentimentModel:
     def __init__(self, model_path: Path | None = None):
@@ -16,9 +18,19 @@ class SentimentModel:
     def loaded(self) -> bool:
         return self.pipeline is not None
 
+    def _verify_artifact(self) -> None:
+        if not settings.model_sha256:
+            return
+        digest = sha256(self.model_path.read_bytes()).hexdigest()
+        if digest != settings.model_sha256:
+            raise ValueError(
+                f"Model artifact hash mismatch for {self.model_path}; refusing to load"
+            )
+
     def load(self) -> None:
         if not self.model_path.exists():
             raise FileNotFoundError(f"Model artifact not found: {self.model_path}")
+        self._verify_artifact()
         self.pipeline = joblib.load(self.model_path)
 
     def predict_one(self, text: str) -> dict:
@@ -34,8 +46,6 @@ class SentimentModel:
         }
 
     def _probabilities(self, text: str, label: str) -> dict[str, float]:
-        # LinearSVC has no predict_proba; calibrated softmax over decision scores is a
-        # transparent confidence proxy, not a probabilistic guarantee.
         if hasattr(self.pipeline, "decision_function"):
             scores = np.asarray(self.pipeline.decision_function([text]))[0]
             scores = scores - scores.max()
@@ -44,5 +54,6 @@ class SentimentModel:
             classes = list(getattr(self.pipeline, "classes_", LABELS))
             return {str(k): float(v) for k, v in zip(classes, probs)}
         return {x: (1.0 if x == label else 0.0) for x in LABELS}
+
 
 model = SentimentModel()
