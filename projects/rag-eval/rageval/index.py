@@ -53,6 +53,10 @@ def build_index(
     if embedder is not None:
         embeddings = embedder.encode_passages([chunk.text for chunk in chunks])
         np.save(out_dir / "embeddings.npy", embeddings)
+    else:
+        stale_embeddings = out_dir / "embeddings.npy"
+        if stale_embeddings.exists():
+            stale_embeddings.unlink()
     meta = {
         "chunk_size_words": size,
         "overlap_words": overlap,
@@ -81,7 +85,7 @@ def load_index(directory: Path) -> Index:
                 chunks.append(Chunk(record["id"], record["title"], record["text"]))
     meta = json.loads((directory / "meta.json").read_text(encoding="utf-8"))
     embeddings_path = directory / "embeddings.npy"
-    embeddings = np.load(embeddings_path) if embeddings_path.exists() else None
+    embeddings = np.load(embeddings_path) if meta.get("dense") and embeddings_path.exists() else None
     index = Index(chunks, embeddings, meta)
     expected = meta.get("chunks_fingerprint")
     if expected and expected != chunks_fingerprint(chunks):

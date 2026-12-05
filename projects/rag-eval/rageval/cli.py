@@ -125,6 +125,11 @@ def command_evaluate(args) -> int:
         len(questions),
         verified_only=not args.include_unverified,
         benchmark_fingerprint=questions_fingerprint(questions),
+        retrieval_config={
+            "pool": args.pool,
+            "rrf_k": args.rrf_k,
+            "dense_enabled": index.embeddings is not None and not args.no_dense,
+        },
     )
     write_reports(Path(args.out), summaries, per_query, meta)
     print(format_table(summaries))

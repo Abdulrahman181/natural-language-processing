@@ -31,7 +31,13 @@ def questions_fingerprint(questions) -> str:
     )
 
 
-def run_manifest(index_meta: dict, questions_in_file: int, questions_evaluated: int, verified_only: bool) -> dict:
+def run_manifest(
+    index_meta: dict,
+    questions_in_file: int,
+    questions_evaluated: int,
+    verified_only: bool,
+    retrieval_config: dict | None = None,
+) -> dict:
     return {
         "schema_version": 1,
         "created_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -43,6 +49,7 @@ def run_manifest(index_meta: dict, questions_in_file: int, questions_evaluated: 
         "questions_in_file": questions_in_file,
         "questions_evaluated": questions_evaluated,
         "verified_only": verified_only,
+        "retrieval_config": retrieval_config or {},
     }
 
 
