@@ -10,9 +10,11 @@ from rageval.index import build_index  # noqa: E402
 
 
 def test_api_health_and_not_ready(tmp_path):
-    client = TestClient(create_app(tmp_path / "missing"))
-    assert client.get("/healthz").json() == {"status": "ok"}
-    assert client.get("/readyz").json()["status"] == "not_ready"
+    with TestClient(create_app(tmp_path / "missing")) as client:
+        assert client.get("/healthz").json() == {"status": "ok"}
+        response = client.get("/readyz")
+        assert response.status_code == 503
+        assert response.json()["detail"]["status"] == "not_ready"
 
 
 def test_api_search_after_index_load(tmp_path):
