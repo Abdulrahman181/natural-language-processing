@@ -25,7 +25,7 @@ Use one of the following private channels:
 
 1. **GitHub Private Vulnerability Reporting**: open the repository's **Security** tab and choose **Report a vulnerability**, when this feature is enabled.
 
-1. **Private security contact**: contact the repository owner privately through GitHub if private vulnerability reporting is unavailable.
+2. **Private security contact**: contact the repository owner privately through GitHub if private vulnerability reporting is unavailable.
 
 When reporting a vulnerability, please include:
 
