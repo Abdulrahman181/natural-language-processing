@@ -63,6 +63,18 @@ def test_build_index_without_dense_has_no_embeddings(workspace):
     assert index.embeddings is None and index.meta["dense"] is False
 
 
+def test_rebuilding_without_dense_removes_stale_embeddings(workspace):
+    tmp_path, corpus = workspace
+    index_dir = tmp_path / "idx"
+    assert main(["build-index", "--corpus", str(corpus), "--out", str(index_dir), *BUILD_ARGS]) == 0
+    assert (index_dir / "embeddings.npy").exists()
+    assert main(
+        ["build-index", "--corpus", str(corpus), "--out", str(index_dir), *BUILD_ARGS, "--no-dense"]
+    ) == 0
+    assert not (index_dir / "embeddings.npy").exists()
+    assert load_index(index_dir).embeddings is None
+
+
 def test_evaluate_compares_bm25_dense_and_hybrid(workspace):
     tmp_path, _ = workspace
     index_dir = build(workspace)
@@ -76,8 +88,9 @@ def test_evaluate_compares_bm25_dense_and_hybrid(workspace):
     assert by_name["bm25"]["recall@1"] == 1.0
     assert by_name["dense"]["recall@5"] == 1.0
     assert by_name["hybrid_rrf"]["recall@5"] == 1.0
-    assert by_name["bm25"]["questions"] == 8
+    assert by_name["hybrid_rrf"]["questions"] == 8
     assert results["meta"]["questions_evaluated"] == 8
+    assert results["meta"]["retrieval_config"] == {"pool": 50, "rrf_k": 60, "dense_enabled": True}
     assert (out / "per_query.csv").exists()
     report = (out / "results.md").read_text(encoding="utf-8")
     assert "Recall@5" in report and "fake-hash-embedder" in report

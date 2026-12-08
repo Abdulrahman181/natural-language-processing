@@ -35,7 +35,10 @@ def create_app(index_dir: str | Path = "artifacts"):
     @app.get("/readyz")
     def readyz():
         ready = state["retriever"] is not None
-        return {"status": "ready" if ready else "not_ready", "index_loaded": ready}
+        payload = {"status": "ready" if ready else "not_ready", "index_loaded": ready}
+        if not ready:
+            raise HTTPException(status_code=503, detail=payload)
+        return payload
 
     @app.get("/v1/metadata")
     def metadata():

@@ -72,8 +72,15 @@ def run_metadata(
     questions_evaluated: int,
     verified_only: bool,
     benchmark_fingerprint: str | None = None,
+    retrieval_config: dict | None = None,
 ) -> dict:
-    metadata = run_manifest(index_meta, questions_in_file, questions_evaluated, verified_only)
+    metadata = run_manifest(
+        index_meta,
+        questions_in_file,
+        questions_evaluated,
+        verified_only,
+        retrieval_config=retrieval_config,
+    )
     metadata.update(
         {
             "benchmark_fingerprint": benchmark_fingerprint,
