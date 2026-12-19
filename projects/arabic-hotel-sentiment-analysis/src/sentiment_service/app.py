@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from .config import settings
 from .model import model
-from .schemas import BatchPredictRequest, HealthResponse, PredictRequest, Prediction
+from .schemas import BatchPredictRequest, HealthResponse, Prediction, PredictRequest
 
 logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("sentiment_service")

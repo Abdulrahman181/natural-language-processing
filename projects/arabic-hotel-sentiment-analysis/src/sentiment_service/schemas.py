@@ -1,4 +1,4 @@
-from typing import List
+
 from pydantic import BaseModel, Field, field_validator
 
 from .config import settings
@@ -17,7 +17,7 @@ class PredictRequest(BaseModel):
 
 
 class BatchPredictRequest(BaseModel):
-    items: List[PredictRequest] = Field(..., min_length=1, max_length=settings.max_batch_size)
+    items: list[PredictRequest] = Field(..., min_length=1, max_length=settings.max_batch_size)
 
 
 class Prediction(BaseModel):

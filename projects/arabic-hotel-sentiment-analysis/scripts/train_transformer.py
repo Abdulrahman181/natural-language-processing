@@ -16,7 +16,12 @@ import numpy as np
 import pandas as pd
 import torch
 from datasets import Dataset
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+)
 from transformers import (
     AutoModelForSequenceClassification,
     AutoTokenizer,
@@ -71,29 +76,29 @@ def metrics_fn(eval_pred):
 
 
 def make_training_args():
-    kwargs = dict(
-        output_dir=str(OUTPUT_DIR),
-        save_strategy="epoch",
-        load_best_model_at_end=True,
-        metric_for_best_model="macro_f1",
-        greater_is_better=True,
-        per_device_train_batch_size=TRAIN_BATCH,
-        per_device_eval_batch_size=EVAL_BATCH,
-        gradient_accumulation_steps=GRAD_ACCUM,
-        num_train_epochs=EPOCHS,
-        learning_rate=LR,
-        weight_decay=0.01,
-        warmup_ratio=0.1,
-        logging_steps=100,
-        save_total_limit=2,
-        report_to="none",
-        seed=SEED,
-        data_seed=SEED,
-        dataloader_num_workers=min(4, os.cpu_count() or 1),
-        fp16=bool(torch.cuda.is_available() and os.getenv("USE_FP16", "1") == "1"),
-        bf16=bool(torch.cuda.is_available() and os.getenv("USE_BF16", "0") == "1"),
-        optim="adamw_torch",
-    )
+    kwargs = {
+        "output_dir": str(OUTPUT_DIR),
+        "save_strategy": "epoch",
+        "load_best_model_at_end": True,
+        "metric_for_best_model": "macro_f1",
+        "greater_is_better": True,
+        "per_device_train_batch_size": TRAIN_BATCH,
+        "per_device_eval_batch_size": EVAL_BATCH,
+        "gradient_accumulation_steps": GRAD_ACCUM,
+        "num_train_epochs": EPOCHS,
+        "learning_rate": LR,
+        "weight_decay": 0.01,
+        "warmup_ratio": 0.1,
+        "logging_steps": 100,
+        "save_total_limit": 2,
+        "report_to": "none",
+        "seed": SEED,
+        "data_seed": SEED,
+        "dataloader_num_workers": min(4, os.cpu_count() or 1),
+        "fp16": bool(torch.cuda.is_available() and os.getenv("USE_FP16", "1") == "1"),
+        "bf16": bool(torch.cuda.is_available() and os.getenv("USE_BF16", "0") == "1"),
+        "optim": "adamw_torch",
+    }
     params = inspect.signature(TrainingArguments.__init__).parameters
     if "eval_strategy" in params:
         kwargs["eval_strategy"] = "epoch"
@@ -105,14 +110,14 @@ def make_training_args():
 
 
 def make_trainer(model, args, train_ds, val_ds, tokenizer, collator):
-    kwargs = dict(
-        model=model,
-        args=args,
-        train_dataset=train_ds,
-        eval_dataset=val_ds,
-        data_collator=collator,
-        compute_metrics=metrics_fn,
-    )
+    kwargs = {
+        "model": model,
+        "args": args,
+        "train_dataset": train_ds,
+        "eval_dataset": val_ds,
+        "data_collator": collator,
+        "compute_metrics": metrics_fn,
+    }
     params = inspect.signature(Trainer.__init__).parameters
     if "processing_class" in params:
         kwargs["processing_class"] = tokenizer
@@ -157,10 +162,10 @@ def main():
     metrics = {
         "model": "Arabic BERT Transformer",
         "model_name": MODEL_NAME,
-        "data_rows": int(len(df)),
-        "train_rows": int(len(train)),
-        "validation_rows": int(len(val)),
-        "test_rows": int(len(test)),
+        "data_rows": len(df),
+        "train_rows": len(train),
+        "validation_rows": len(val),
+        "test_rows": len(test),
         "max_samples": None if not MAX_SAMPLES else int(MAX_SAMPLES),
         "accuracy": float(accuracy_score(y_true, y_pred)),
         "macro_f1": float(f1_score(y_true, y_pred, average="macro")),
